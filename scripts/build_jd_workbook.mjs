@@ -149,7 +149,7 @@ dashboard.getRange("A26").values = [["行动结论"]];
 styleSection(dashboard.getRange("A26:E26"));
 dashboard.getRange("A27:E31").merge();
 dashboard.getRange("A27").values = [[
-  "优先投垂直SaaS、AI创业团队和解决方案厂商；并行投AI产品、实施、售前和产品助理。当前简历只写本地Demo与评测证据；GitHub和公网Demo发布后再添加链接。"
+  "优先投垂直SaaS、AI创业团队和解决方案厂商；并行投AI产品、实施、售前和产品助理。GitHub已发布：https://github.com/YuYigeng/crosscare-agent；公网Demo待云端完成后再添加。"
 ]];
 dashboard.getRange("A27:E31").format.wrapText = true;
 dashboard.getRange("A27:E31").format.fill = "#FFF8E8";
@@ -242,7 +242,7 @@ const planRows = [
   [3, "PRD、流程、接口、指标", "BRD/PRD/接口/评测", "评审材料齐全", 18, "已完成", "进入MVP"],
   [4, "API、数据库、Docker", "FastAPI本地链路、Dify蓝图", "本地端到端Demo", 20, "进行中", "API已验收；Docker/Dify待资源"],
   [5, "评测、安全、错误归因", "标签契约v2、安全回归", "真实模型阈值通过", 20, "进行中", "框架完成；需百炼API"],
-  [6, "上线、作品集、面试", "PPT、简历、发布包", "GitHub与HTTPS可访问", 18, "进行中", "本地材料完成；外部发布待办"],
+  [6, "上线、作品集、面试", "PPT、简历、GitHub", "GitHub与HTTPS可访问", 18, "进行中", "GitHub已发布；HTTPS待云资源"],
 ];
 plan.getRange("A4:G9").values = planRows;
 plan.getRange("F4:F20").dataValidation = { rule: { type: "list", values: ["待开始", "进行中", "已完成", "阻塞"] } };

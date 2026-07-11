@@ -438,7 +438,7 @@ function baseSlide(title, slideNumber, source = "") {
   });
   const weeks = [
     ["W1", "JD画像", "已完成"], ["W2", "选型与立项", "已完成"], ["W3", "PRD与接口", "已完成"],
-    ["W4", "本地MVP", "已完成"], ["W5", "模型评测", "待凭据"], ["W6", "材料完成", "发布待办"],
+    ["W4", "本地MVP", "已完成"], ["W5", "模型评测", "待凭据"], ["W6", "GitHub发布", "已完成"],
   ];
   weeks.forEach((item, index) => {
     const left = 62 + index * 190;
@@ -479,8 +479,8 @@ function baseSlide(title, slideNumber, source = "") {
       txt("我可以完整解释：需求为什么成立、数据如何构造、接口如何协同、风险如何兜底、评测如何决定是否发布。", {
         position: { left: 72, top: 535 }, width: 1136, height: 50, fontSize: "25px", verticalAlignment: "middle",
       }),
-      txt("公开数据模拟｜不虚构客户、收入和生产指标", {
-        position: { left: 42, top: 660 }, width: 800, height: 24, fontSize: "11px", color: COLORS.muted,
+      txt("公开数据模拟｜不虚构客户、收入和生产指标｜github.com/YuYigeng/crosscare-agent", {
+        position: { left: 42, top: 660 }, width: 1000, height: 24, fontSize: "11px", color: COLORS.muted,
       }),
       txt("14", { position: { left: 1184, top: 660 }, width: 54, height: 24, fontSize: "13px", alignment: "right" }),
     ]),

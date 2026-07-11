@@ -20,7 +20,7 @@
 
 - 当前 `replay_*.json` 是确定性离线框架结果，不是百炼模型生产指标。
 - 本机没有 Docker，未执行镜像构建和 `docker compose up`；Compose 配置已完成 YAML 校验。
-- 当前目录尚未初始化 Git，本机没有 GitHub CLI；连接器不能创建新仓库，只能写入已存在仓库。
+- 已发布公开仓库 `https://github.com/YuYigeng/crosscare-agent`，`main` 与本地提交一致；首次 GitHub Actions CI 已成功通过。
 - 没有云服务器、域名和百炼密钥，因此 HTTPS Demo、Dify 完整绑定、七天在线回放尚未执行。
 - 没有招募五名真实体验者，未声称完成用户可用性测试。
 - 没有真实企业客户、收入、生产流量或行业访谈，不据此声称商业验证完成。

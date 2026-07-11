@@ -2,6 +2,8 @@
 
 > 每版保留 3–4 条即可；不要填写尚未完成的在线模型指标。
 
+项目链接：<https://github.com/YuYigeng/crosscare-agent>
+
 ## AI 产品经理版
 
 **CrossCare Agent｜跨境电商售后异常处置智能体（公开数据模拟）**

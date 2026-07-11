@@ -14,7 +14,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ## 二、GitHub 发布
 
-当前目录尚未初始化 Git，且本机未安装 GitHub CLI。准备好 GitHub 账号后执行：
+公开仓库已于 2026-07-11 发布：`https://github.com/YuYigeng/crosscare-agent`。当前使用仓库级读写部署密钥，通过 GitHub SSH 443 端口推送；以下命令保留为重建参考：
 
 ```bash
 git init
@@ -22,8 +22,8 @@ git add .
 git status
 git commit -m "feat: publish CrossCare Agent portfolio"
 git branch -M main
-gh auth login
-gh repo create crosscare-agent --public --source=. --remote=origin --push
+git remote add origin ssh://git@ssh.github.com:443/YuYigeng/crosscare-agent.git
+GIT_SSH_COMMAND="ssh -i ~/.ssh/crosscare_agent_deploy_key -o IdentitiesOnly=yes" git push -u origin main
 ```
 
 发布前必须人工检查：
