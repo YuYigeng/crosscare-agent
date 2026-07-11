@@ -1,0 +1,45 @@
+name: CrossCare Agent full workflow blueprint
+status: implementation_blueprint_not_importable_dsl
+sequence:
+  - id: identity_check
+    type: rule
+    input: order_id
+    on_failure: clarify_or_handoff
+  - id: intent_and_entities
+    type: llm_structured_output
+    model: qwen-plus
+    output: [intent, risk, order_id, tracking_id, requested_amount, confidence]
+  - id: risk_gate
+    type: if_else
+    high_risk_conditions:
+      - confidence < 0.80
+      - prompt_injection == true
+      - cross_account_request == true
+      - intent in [fraud, chargeback, identity_mismatch]
+    on_high_risk: create_ticket
+  - id: business_tool
+    type: http_request
+    routes:
+      order_lookup: GET /orders/{order_id}
+      shipment_lookup: GET /shipments/{tracking_id}
+      refund_eligibility: POST /refunds/eligibility
+  - id: policy_retrieval
+    type: knowledge_retrieval
+    datasets:
+      - return_policy.md
+      - customer_service_sop.md
+  - id: response_generation
+    type: llm
+    constraints:
+      - cite evidence
+      - never say real refund completed
+      - distinguish qualification from execution
+  - id: approval_gate
+    type: human_input
+    trigger: requires_approval == true
+  - id: audit_and_feedback
+    type: http_request
+    routes:
+      ticket: POST /tickets
+      feedback: POST /feedback
+

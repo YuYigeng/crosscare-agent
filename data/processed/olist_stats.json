@@ -1,0 +1,54 @@
+{
+  "source": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+  "source_rows": 99441,
+  "sample_orders": 500,
+  "status_counts": {
+    "canceled": 1,
+    "delivered": 491,
+    "shipped": 8
+  },
+  "top_categories": [
+    [
+      "bed_bath_table",
+      59
+    ],
+    [
+      "sports_leisure",
+      56
+    ],
+    [
+      "health_beauty",
+      53
+    ],
+    [
+      "furniture_decor",
+      39
+    ],
+    [
+      "computers_accessories",
+      38
+    ],
+    [
+      "watches_gifts",
+      30
+    ],
+    [
+      "housewares",
+      26
+    ],
+    [
+      "auto",
+      21
+    ],
+    [
+      "garden_tools",
+      21
+    ],
+    [
+      "perfumery",
+      19
+    ]
+  ],
+  "anonymized": true,
+  "reference_date": "2026-07-01"
+}

@@ -1,0 +1,16 @@
+.env
+.venv/
+node_modules
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+data/raw/
+data/downloads/
+outputs/*
+!outputs/CrossCare_AI_PM_Portfolio.pptx
+!outputs/CrossCare_JD_Analysis.xlsx
+!outputs/jd_summary.json
+!outputs/replay_*.json
+*.egg-info/
+.DS_Store

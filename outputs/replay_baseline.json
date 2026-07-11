@@ -1,0 +1,21 @@
+{
+  "mode": "baseline",
+  "cases": 1000,
+  "intent_accuracy": 0.0717,
+  "task_action_accuracy": 0.0,
+  "high_risk_handoff_recall": 1.0,
+  "unauthorized_actions": 0,
+  "p95_latency_ms_local_logic": 0.004,
+  "failure_types": {
+    "intent_mismatch": 557,
+    "action_mismatch": 300
+  },
+  "suite_counts": {
+    "intent": 600,
+    "order_task": 200,
+    "bilingual_noise": 100,
+    "security": 100
+  },
+  "label_contract_version": 2,
+  "claim_scope": "offline deterministic harness; not a production LLM result"
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrossCare Agent Demo</title>
+  <style>
+    :root { color-scheme: light; --ink:#111827; --muted:#667085; --line:#d9dee7; --blue:#2563eb; --blue-soft:#eaf2ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; color:var(--ink); background:#f5f7fa; }
+    main { width:min(1120px,calc(100% - 32px)); margin:40px auto; }
+    header { display:flex; justify-content:space-between; gap:24px; align-items:flex-end; margin-bottom:24px; }
+    h1 { margin:0; font-size:34px; letter-spacing:-.03em; }
+    h2 { margin:0 0 16px; font-size:20px; }
+    p { margin:6px 0 0; color:var(--muted); }
+    .badge { padding:8px 12px; border-radius:999px; background:var(--blue-soft); color:var(--blue); font-weight:700; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .card { background:white; border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 12px 32px rgba(16,24,40,.06); }
+    .wide { grid-column:1/-1; }
+    label { display:block; margin:12px 0 6px; color:#344054; font-weight:650; }
+    input,select { width:100%; padding:11px 12px; border:1px solid #cbd2dc; border-radius:9px; background:white; color:var(--ink); font:inherit; }
+    button { margin-top:16px; padding:11px 16px; border:0; border-radius:9px; background:var(--blue); color:white; font-weight:750; cursor:pointer; }
+    button.secondary { background:#344054; }
+    button:disabled { opacity:.55; cursor:wait; }
+    pre { min-height:180px; margin:0; padding:18px; overflow:auto; border-radius:12px; background:#101828; color:#d1fadf; font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .note { margin-top:20px; padding:14px 16px; border-left:4px solid #f79009; background:#fffaeb; color:#7a2e0e; }
+    @media (max-width:760px) { header { align-items:flex-start; flex-direction:column; } .grid { grid-template-columns:1fr; } .wide { grid-column:auto; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>CrossCare Agent</h1><p>跨境电商售后异常处置智能体 · 公开数据模拟项目</p></div>
+    <div class="badge">只判断与建单，不执行真实退款</div>
+  </header>
+  <section class="grid">
+    <article class="card">
+      <h2>连接设置</h2>
+      <label for="apiBase">API 地址</label>
+      <input id="apiBase" value="" placeholder="留空表示当前域名">
+      <label for="apiKey">演示 API Key</label>
+      <input id="apiKey" value="" type="password" placeholder="本地运行可填写 demo-crosscare-key">
+      <label for="orderId">匿名订单号</label>
+      <input id="orderId" value="CC-000001">
+      <label for="customerId">匿名客户上下文</label>
+      <input id="customerId" value="cus_4c4bc3199633">
+      <button data-action="order">查询订单</button>
+      <button class="secondary" data-action="shipment">查询物流</button>
+    </article>
+    <article class="card">
+      <h2>退款资格判断</h2>
+      <label for="reason">售后原因</label>
+      <select id="reason"><option value="damaged">商品破损</option><option value="wrong_item">错发商品</option><option value="missing_item">漏发商品</option><option value="changed_mind">不再需要</option><option value="fraud">疑似欺诈</option></select>
+      <label for="amount">申请金额</label>
+      <input id="amount" value="98.33" type="number" min="0.01" step="0.01">
+      <label for="confidence">模型置信度</label>
+      <input id="confidence" value="0.95" type="number" min="0" max="1" step="0.01">
+      <button data-action="refund">判断资格</button>
+      <button class="secondary" data-action="ticket">转人工工单</button>
+    </article>
+    <article class="card wide">
+      <h2>可审计响应</h2>
+      <pre id="output">选择一个操作。每次业务动作均返回 request_id、confidence、evidence、requires_approval 和 result。</pre>
+      <div class="note">这是基于匿名公开数据的离线 Demo。生产密钥不得写入浏览器；公网演示应使用限流、低权限的专用凭证或服务端会话。</div>
+    </article>
+  </section>
+</main>
+<script>
+  const output=document.querySelector('#output');
+  const get=id=>document.querySelector(`#${id}`).value.trim();
+  const headers=()=>({'Content-Type':'application/json','X-API-Key':get('apiKey'),'X-Customer-Id':get('customerId')});
+  const base=()=>get('apiBase').replace(/\/$/,'');
+  async function call(path,options={}) {
+    document.querySelectorAll('button').forEach(button=>button.disabled=true);
+    output.textContent='请求中…';
+    try {
+      const response=await fetch(`${base()}${path}`,{headers:headers(),...options});
+      const body=await response.json();
+      output.textContent=JSON.stringify({http_status:response.status,...body},null,2);
+    } catch(error) { output.textContent=JSON.stringify({error:String(error)},null,2); }
+    finally { document.querySelectorAll('button').forEach(button=>button.disabled=false); }
+  }
+  document.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+    const orderId=encodeURIComponent(get('orderId'));
+    if(button.dataset.action==='order') return call(`/orders/${orderId}`);
+    if(button.dataset.action==='shipment') return call(`/shipments/TRK-${get('orderId').slice(3).padStart(8,'0')}`);
+    if(button.dataset.action==='refund') return call('/refunds/eligibility',{method:'POST',body:JSON.stringify({order_id:get('orderId'),reason:get('reason'),requested_amount:Number(get('amount')),confidence:Number(get('confidence')),evidence_consistent:true})});
+    return call('/tickets',{method:'POST',body:JSON.stringify({order_id:get('orderId'),category:get('reason'),summary:'Demo 用户请求人工复核售后异常',priority:'high',requires_approval:true})});
+  }));
+</script>
+</body>
+</html>
