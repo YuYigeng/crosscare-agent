@@ -117,6 +117,26 @@ def test_ticket_creation_requires_external_approval():
     assert response.status_code == 428
 
 
+def test_ticket_approval_tokens_are_stably_parseable():
+    ticket = {
+        "order_id": "CC-000001",
+        "category": "damaged_delivery",
+        "summary": "Package arrived damaged and requires human review.",
+        "priority": "high",
+        "requires_approval": True,
+    }
+    for index in range(32):
+        approval = client.post("/approvals/tickets", headers=HEADERS, json=ticket)
+        token = approval.json()["result"]["approval_token"]
+        assert token.count(".") == 1
+        response = client.post(
+            "/tickets",
+            headers={**HEADERS, "X-Approval-Token": token, "Idempotency-Key": f"stable-token-{index:02d}"},
+            json=ticket,
+        )
+        assert response.status_code == 200
+
+
 def test_feedback_rejects_unknown_request():
     response = client.post(
         "/feedback",

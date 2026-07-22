@@ -23,7 +23,9 @@ def _canonical_payload(customer_id: str, ticket: TicketCreateRequest, expires_at
 def issue_ticket_approval(customer_id: str, ticket: TicketCreateRequest, *, secret: str, ttl_seconds: int) -> str:
     payload = _canonical_payload(customer_id, ticket, int(time.time()) + ttl_seconds)
     signature = hmac.new(secret.encode(), payload, hashlib.sha256).digest()
-    return base64.urlsafe_b64encode(payload + b"." + signature).decode().rstrip("=")
+    encoded_payload = base64.urlsafe_b64encode(payload).decode().rstrip("=")
+    encoded_signature = base64.urlsafe_b64encode(signature).decode().rstrip("=")
+    return f"{encoded_payload}.{encoded_signature}"
 
 
 def verify_ticket_approval(
@@ -34,8 +36,9 @@ def verify_ticket_approval(
     secret: str,
 ) -> None:
     try:
-        raw = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))
-        payload, signature = raw.rsplit(b".", 1)
+        encoded_payload, encoded_signature = token.split(".", 1)
+        payload = base64.urlsafe_b64decode(encoded_payload + "=" * (-len(encoded_payload) % 4))
+        signature = base64.urlsafe_b64decode(encoded_signature + "=" * (-len(encoded_signature) % 4))
         data = json.loads(payload)
     except (ValueError, TypeError, json.JSONDecodeError) as exc:
         raise ApprovalError("invalid approval token") from exc
