@@ -79,19 +79,42 @@ def test_invalid_order_identifier_is_rejected():
 
 
 def test_ticket_creation_is_audited():
+    ticket = {
+        "order_id": "CC-000001",
+        "category": "damaged_delivery",
+        "summary": "Package arrived damaged and requires human review.",
+        "priority": "high",
+        "requires_approval": True,
+    }
+    approval = client.post("/approvals/tickets", headers=HEADERS, json=ticket)
     response = client.post(
         "/tickets",
-        headers=HEADERS,
+        headers={**HEADERS, "X-Approval-Token": approval.json()["result"]["approval_token"], "Idempotency-Key": "ticket-test-0001"},
+        json=ticket,
+    )
+    assert response.status_code == 200
+    assert response.json()["result"]["ticket_id"].startswith("TKT-")
+
+    duplicate = client.post(
+        "/tickets",
+        headers={**HEADERS, "X-Approval-Token": approval.json()["result"]["approval_token"], "Idempotency-Key": "ticket-test-0001"},
+        json=ticket,
+    )
+    assert duplicate.json()["result"]["ticket_id"] == response.json()["result"]["ticket_id"]
+    assert duplicate.json()["result"]["created"] is False
+
+
+def test_ticket_creation_requires_external_approval():
+    response = client.post(
+        "/tickets",
+        headers={**HEADERS, "Idempotency-Key": "ticket-test-0002"},
         json={
             "order_id": "CC-000001",
             "category": "damaged_delivery",
             "summary": "Package arrived damaged and requires human review.",
-            "priority": "high",
-            "requires_approval": True,
         },
     )
-    assert response.status_code == 200
-    assert response.json()["result"]["ticket_id"].startswith("TKT-")
+    assert response.status_code == 428
 
 
 def test_feedback_rejects_unknown_request():

@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     crosscare_api_key: str = "demo-crosscare-key"
     demo_reference_date: str = "2026-07-01"
     rate_limit_per_minute: int = 60
+    approval_secret: str = "demo-approval-secret-change-me"
+    approval_ttl_seconds: int = 300
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

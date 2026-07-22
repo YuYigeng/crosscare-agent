@@ -97,7 +97,10 @@ def decide_refund(database: Session, payload: RefundEligibilityRequest, referenc
     return order, decision
 
 
-def create_ticket(database: Session, payload: TicketCreateRequest) -> Ticket:
+def create_ticket(database: Session, payload: TicketCreateRequest, *, idempotency_key: str) -> tuple[Ticket, bool]:
+    existing = database.scalar(select(Ticket).where(Ticket.idempotency_key == idempotency_key))
+    if existing is not None:
+        return existing, False
     ticket = Ticket(
         ticket_id=f"TKT-{uuid4().hex[:10].upper()}",
         order_external_id=payload.order_id,
@@ -105,11 +108,12 @@ def create_ticket(database: Session, payload: TicketCreateRequest) -> Ticket:
         summary=payload.summary,
         priority=payload.priority,
         requires_approval=payload.requires_approval,
+        idempotency_key=idempotency_key,
     )
     database.add(ticket)
     database.commit()
     database.refresh(ticket)
-    return ticket
+    return ticket, True
 
 
 def create_feedback(database: Session, payload: FeedbackCreateRequest) -> Feedback:

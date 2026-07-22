@@ -1,0 +1,23 @@
+# Merge this server into ~/.hermes/config.yaml after starting the CrossCare API.
+mcp_servers:
+  crosscare:
+    command: "/absolute/path/to/crosscare-agent/.venv/bin/python"
+    args: ["-m", "crosscare_mcp.server"]
+    env:
+      CROSSCARE_API_URL: "http://127.0.0.1:8000"
+      CROSSCARE_API_KEY: "demo-crosscare-key"
+      # Supplied by the trusted host/session, never exposed as a model argument.
+      CROSSCARE_CUSTOMER_ID: "cus_4c4bc3199633"
+      CROSSCARE_TRACE_PATH: "/absolute/path/to/crosscare-agent/outputs/agent_traces.jsonl"
+    enabled: true
+    timeout: 15
+    supports_parallel_tool_calls: false
+    tools:
+      include:
+        - get_order
+        - get_shipment
+        - check_refund_eligibility
+        - create_support_ticket
+        - get_service_metrics
+      resources: false
+      prompts: false
