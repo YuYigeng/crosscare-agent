@@ -124,6 +124,7 @@ curl -X POST http://127.0.0.1:8000/approvals/tickets \
 - [Deployment runbook](docs/08_deployment_runbook.md)
 - [Data provenance](docs/17_data_provenance.md)
 - [Failure analysis](docs/agent_failure_analysis.md)
+- [Demo and interview guide](docs/demo_and_interview_guide.md)
 
 ## AI-assisted development disclosure
 
