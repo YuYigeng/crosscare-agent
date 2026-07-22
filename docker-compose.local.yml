@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    environment:
+      APP_ENV: local-demo
+      DATABASE_URL: sqlite:////data/crosscare.db
+      CROSSCARE_API_KEY: ${CROSSCARE_API_KEY:-demo-crosscare-key}
+      APPROVAL_SECRET: ${APPROVAL_SECRET:-local-demo-approval-secret}
+      DEMO_REFERENCE_DATE: ${DEMO_REFERENCE_DATE:-2026-07-01}
+    ports:
+      - "8000:8000"
+    volumes:
+      - crosscare_local_data:/data
+
+volumes:
+  crosscare_local_data:

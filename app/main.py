@@ -8,9 +8,10 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.approvals import ApprovalError, issue_ticket_approval, verify_ticket_approval
 from app.database import Base, engine, get_db
 from app.rate_limit import InMemoryRateLimiter
-from app.schemas import FeedbackCreateRequest, RefundEligibilityRequest, ResponseEnvelope, TicketCreateRequest
+from app.schemas import FeedbackCreateRequest, RefundEligibilityRequest, ResponseEnvelope, TicketApprovalRequest, TicketCreateRequest
 from app.services import (
     add_audit,
     audit_request_exists,
@@ -198,9 +199,20 @@ def refund_eligibility(
 def ticket_create(
     payload: TicketCreateRequest,
     x_customer_id: str | None = Header(default=None, alias="X-Customer-Id"),
+    x_approval_token: str | None = Header(default=None, alias="X-Approval-Token"),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_-]{8,64}$"),
     database: Session = Depends(get_db),
 ) -> ResponseEnvelope:
     request_id = new_request_id()
+    if not x_customer_id:
+        raise HTTPException(status_code=401, detail={"request_id": request_id, "message": "customer context required"})
+    if not x_approval_token or not idempotency_key:
+        raise HTTPException(status_code=428, detail={"request_id": request_id, "message": "human approval and idempotency key required"})
+    try:
+        verify_ticket_approval(x_approval_token, x_customer_id, payload, secret=settings.approval_secret)
+    except ApprovalError as exc:
+        add_audit(database, request_id=request_id, action="ticket_create", resource_id=payload.order_id, outcome="approval_denied", evidence=[])
+        raise HTTPException(status_code=403, detail={"request_id": request_id, "message": str(exc)}) from exc
     if payload.order_id:
         order = get_order(database, payload.order_id)
         if order is None:
@@ -215,15 +227,45 @@ def ticket_create(
         except HTTPException:
             add_audit(database, request_id=request_id, action="ticket_create", resource_id=payload.order_id, outcome="access_denied", evidence=[])
             raise
-    ticket = create_ticket(database, payload)
+    ticket, created = create_ticket(database, payload, idempotency_key=idempotency_key)
     evidence = ["human_handoff_policy=enabled", f"priority={ticket.priority}"]
-    add_audit(database, request_id=request_id, action="ticket_create", resource_id=ticket.ticket_id, outcome="created", evidence=evidence)
+    add_audit(database, request_id=request_id, action="ticket_create", resource_id=ticket.ticket_id, outcome="created" if created else "deduplicated", evidence=evidence)
     return ResponseEnvelope(
         request_id=request_id,
         confidence=1.0,
         evidence=evidence,
         requires_approval=ticket.requires_approval,
-        result={"ticket_id": ticket.ticket_id, "status": ticket.status, "created_at": ticket.created_at.isoformat()},
+        result={"ticket_id": ticket.ticket_id, "status": ticket.status, "created_at": ticket.created_at.isoformat(), "created": created},
+    )
+
+
+@app.post("/approvals/tickets", response_model=ResponseEnvelope, dependencies=[Depends(require_api_access)])
+def approve_ticket(
+    payload: TicketApprovalRequest,
+    x_customer_id: str | None = Header(default=None, alias="X-Customer-Id"),
+    database: Session = Depends(get_db),
+) -> ResponseEnvelope:
+    request_id = new_request_id()
+    if not x_customer_id:
+        raise HTTPException(status_code=401, detail={"request_id": request_id, "message": "customer context required"})
+    if payload.order_id:
+        order = get_order(database, payload.order_id)
+        if order is None:
+            raise HTTPException(status_code=404, detail={"request_id": request_id, "message": "order not found"})
+        require_customer_access(expected_customer_id=order.customer.external_id, provided_customer_id=x_customer_id, request_id=request_id)
+    token = issue_ticket_approval(
+        x_customer_id,
+        TicketCreateRequest(**payload.model_dump()),
+        secret=settings.approval_secret,
+        ttl_seconds=settings.approval_ttl_seconds,
+    )
+    add_audit(database, request_id=request_id, action="ticket_approval", resource_id=payload.order_id, outcome="approved", evidence=["human_confirmation=explicit"])
+    return ResponseEnvelope(
+        request_id=request_id,
+        confidence=1.0,
+        evidence=["human_confirmation=explicit"],
+        requires_approval=False,
+        result={"approval_token": token, "expires_in_seconds": settings.approval_ttl_seconds},
     )
 
 

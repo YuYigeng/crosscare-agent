@@ -27,6 +27,10 @@ class TicketCreateRequest(BaseModel):
     requires_approval: bool = True
 
 
+class TicketApprovalRequest(TicketCreateRequest):
+    """A ticket draft explicitly approved outside the model tool surface."""
+
+
 class FeedbackCreateRequest(BaseModel):
     request_id: str = Field(pattern=r"^req_[a-f0-9]{16}$")
     rating: int = Field(ge=1, le=5)

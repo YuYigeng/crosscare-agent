@@ -7,6 +7,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY app ./app
+COPY crosscare_mcp ./crosscare_mcp
 COPY prototype ./prototype
 COPY data/processed ./data/processed
 RUN pip install --no-cache-dir .
